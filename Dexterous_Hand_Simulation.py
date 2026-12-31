@@ -16,7 +16,7 @@ from PyQt5.QtWidgets import (
     QApplication, QMainWindow, QWidget,
     QHBoxLayout, QVBoxLayout, QSlider, QLabel, QGroupBox,
     QPushButton, QScrollArea, QFrame, QComboBox, QGridLayout,
-    QCheckBox
+    QCheckBox, QToolButton
 )
 from PyQt5.QtCore import Qt
 
@@ -230,6 +230,7 @@ class DexterousHand3DSim(QMainWindow):
         view_toolbar.setObjectName("viewToolbar")
         toolbar_layout = QHBoxLayout(view_toolbar)
         toolbar_layout.setContentsMargins(8, 5, 8, 5)
+        toolbar_layout.setSpacing(5)
         scene_label = QLabel("实时 3D 视图")
         scene_label.setObjectName("sceneTitle")
         toolbar_layout.addWidget(scene_label)
@@ -242,17 +243,36 @@ class DexterousHand3DSim(QMainWindow):
         ):
             button = QPushButton(text)
             button.setObjectName("viewButton")
+            button.setFixedHeight(28)
             button.clicked.connect(callback)
             toolbar_layout.addWidget(button)
 
-        self.axis_check = QCheckBox("坐标轴")
-        self.grid_check = QCheckBox("网格")
-        self.axis_check.setChecked(True)
-        self.grid_check.setChecked(True)
-        self.axis_check.stateChanged.connect(self._toggle_axis)
-        self.grid_check.stateChanged.connect(self._toggle_grid)
-        toolbar_layout.addWidget(self.axis_check)
-        toolbar_layout.addWidget(self.grid_check)
+        display_group = QFrame()
+        display_group.setObjectName("displayGroup")
+        display_layout = QHBoxLayout(display_group)
+        display_layout.setContentsMargins(4, 2, 4, 2)
+        display_layout.setSpacing(3)
+
+        display_label = QLabel("辅助")
+        display_label.setObjectName("displayLabel")
+        display_layout.addWidget(display_label)
+
+        self.axis_check = QToolButton()
+        self.grid_check = QToolButton()
+        self.axis_check.setText("坐标轴")
+        self.grid_check.setText("网格")
+        for toggle in (self.axis_check, self.grid_check):
+            toggle.setCheckable(True)
+            toggle.setChecked(True)
+            toggle.setObjectName("displayToggle")
+            toggle.setToolButtonStyle(Qt.ToolButtonTextOnly)
+            toggle.setFixedHeight(26)
+
+        self.axis_check.toggled.connect(self._toggle_axis)
+        self.grid_check.toggled.connect(self._toggle_grid)
+        display_layout.addWidget(self.axis_check)
+        display_layout.addWidget(self.grid_check)
+        toolbar_layout.addWidget(display_group)
         viewport_layout.addWidget(view_toolbar)
 
         self.gl_widget = gl.GLViewWidget()
@@ -734,13 +754,12 @@ class DexterousHand3DSim(QMainWindow):
             QPushButton:hover { background: #294057; border-color: #4cb8ca; }
             QPushButton:pressed { background: #0d7588; }
             QPushButton#actionButtonPrimary { background: #13778a; border-color: #67e8f9; color: white; font-weight: 700; }
-            QPushButton#viewButton { padding: 5px 8px; font-size: 11px; }
-            QFrame#viewport { background: #0d131d; border: 1px solid #29384b; border-radius: 10px; }
-            QFrame#viewToolbar { background: #171f2d; border: 1px solid #29384b; border-radius: 7px; }
-            QLabel#sceneTitle { color: #a9b9cc; font-size: 12px; font-weight: 700; }
-            QCheckBox { color: #99aabd; spacing: 6px; }
-            QCheckBox::indicator { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #45576a; background: #202c3d; }
-            QCheckBox::indicator:checked { background: #37b8cc; border: 1px solid #67e8f9; }
+            QPushButton#viewButton { padding: 4px 9px; font-size: 11px; }
+            QFrame#displayGroup { background: #111827; border: 1px solid #2b3a4d; border-radius: 6px; }
+            QLabel#displayLabel { color: #718096; font-size: 10px; padding: 0 3px; }
+            QToolButton#displayToggle { color: #99aabd; background: transparent; border: none; border-radius: 5px; padding: 3px 7px; font-size: 11px; }
+            QToolButton#displayToggle:hover { background: #243449; color: #dce7f4; }
+            QToolButton#displayToggle:checked { color: #67e8f9; background: #173f49; }
             QScrollArea { background: transparent; border: none; }
         """)
 
@@ -789,13 +808,13 @@ class DexterousHand3DSim(QMainWindow):
         else:
             self.gl_widget.setCameraPosition(distance=0.35, elevation=30, azimuth=-45)
 
-    def _toggle_axis(self, state):
+    def _toggle_axis(self, checked):
         if hasattr(self, "axis_item"):
-            self.axis_item.setVisible(state == Qt.Checked)
+            self.axis_item.setVisible(bool(checked))
 
-    def _toggle_grid(self, state):
+    def _toggle_grid(self, checked):
         if hasattr(self, "grid_item"):
-            self.grid_item.setVisible(state == Qt.Checked)
+            self.grid_item.setVisible(bool(checked))
 
 
 if __name__ == "__main__":
