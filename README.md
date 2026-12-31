@@ -36,8 +36,9 @@
 
 ### 推荐环境
 
-- Windows 10 / Windows 11（已针对桌面端集成的 Qt/OpenGL 场景编写）
-- Python 3.9–3.12（推荐；当前环境 Python 3.7 也可运行，但不推荐用于开源发行）
+- Windows 10 / Windows 11（x64）
+- Linux 桌面发行版（x64，需桌面会话和 OpenGL 支持）
+- Python 3.9–3.12（推荐；源码运行建议 Python 3.10 或更高版本）
 - 支持桌面 OpenGL 的显卡及驱动
 - 至少 4 GB 内存
 - 建议屏幕分辨率不低于 `1280 × 800`
@@ -97,6 +98,46 @@ python Dexterous_Hand_Simulation.py
 ```
 
 启动后应打开一个约 `1300 × 850` 的窗口，并看到深色科技风控制面板和中央三维机械手。
+
+## 下载预构建 Release
+
+在 GitHub Releases 页面下载对应系统的压缩包：
+
+- `Dexterous-Hand-Simulation-Windows-x64.zip`
+- `Dexterous-Hand-Simulation-Linux-x64.zip`
+
+### Windows
+
+解压 ZIP 后双击运行 `Dexterous_Hand_Simulation.exe`。首次运行若被 SmartScreen 阻止，可确认发布者与文件来源后选择“仍要运行”。
+
+### Linux
+
+解压后赋予可执行权限并启动：
+
+```bash
+unzip Dexterous-Hand-Simulation-Linux-x64.zip
+chmod +x Dexterous_Hand_Simulation
+./Dexterous_Hand_Simulation
+```
+
+Ubuntu/Debian 若缺少运行库，可安装：
+
+```bash
+sudo apt update
+sudo apt install -y libgl1 libegl1 libxcb-cursor0
+```
+
+Linux 源码运行
+
+```bash
+sudo apt update
+sudo apt install -y python3 python3-venv python3-pip libgl1 libegl1 libxcb-cursor0
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python Dexterous_Hand_Simulation.py
+```
 
 ## 使用说明
 

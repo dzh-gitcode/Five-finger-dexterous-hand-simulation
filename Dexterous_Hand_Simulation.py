@@ -818,6 +818,11 @@ class DexterousHand3DSim(QMainWindow):
 
 
 if __name__ == "__main__":
+    if hasattr(Qt, "AA_EnableHighDpiScaling"):
+        QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
+    if hasattr(Qt, "AA_UseHighDpiPixmaps"):
+        QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
+
     app = QApplication(sys.argv)
     app.setApplicationName("灵巧手仿真系统")
     app.setOrganizationName("HandShowTest")
